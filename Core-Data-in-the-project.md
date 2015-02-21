@@ -4,6 +4,7 @@
 ### Ground rules
 1. never passing managed objects between threads. All right, lets get some examples:
 
+![logo_58](https://cloud.githubusercontent.com/assets/2070044/6316400/00111f14-ba25-11e4-94fe-e1f5f90cd1de.png)
 
 performBlock and performBlockAndWait
 
