@@ -42,16 +42,18 @@ iOS5 and above you should initialize managed object contexts with either the `NS
 
 #### performBlock: and performBlockAndWait:
 
-`performBlock:` and `performBlockAndWait:` ensure the block operations are executed on the queue specified for the context. It is not required anymore to create a main or background queue for the MOC manually, the MOC has an internal queue corresponding it's concurrency type.
+`performBlock:` and `performBlockAndWait:` ensure the block operations are executed on the queue specified for the context. **It is not required anymore to specify the main or a background queue for the MOC manually, the MOC has an internal queue corresponding it's concurrency type.**
 
-`performBlockAndWait` will always run in the calling thread. It is not create separated queue with a new autorelesepool. It does NOT use the internal queue of the MOC even if it specified as `NSPrivateQueueConcurrencyType` type.
-`performBlock` is completely asynchronous. It will always enqueue the block onto the queue of the receiving MOC, and the block is wrapped within their own autorelease pool.
+* `performBlockAndWait` will always run in the calling thread (but will be appropriately synchronized with the other blocks submitted to the MOC's queue). It is not creating separated queue with a new autorelesepool, it does not use the internal queue of the MOC even if it specified as `NSPrivateQueueConcurrencyType` type. Furthermore, it is re-entrant, so nested calls all happen right in that calling thread. But it is safe. So, assume that your code is running on a background thread. You would like to modify something on a MO. Than you can get a new `child MOC` from RestKit, than call the `performBlockAndWait:` of this MOC and perform the modifications. The modifications will be performed on the original background thread but in safe. 
+> The `performBlockAndWait:` should rarely be used, and then only if you have a really good reason (i.e., it does not work otherwise) - from my experiences, that's quite rare.
+
+* `performBlock` is completely asynchronous. It will always enqueue the block onto the queue of the receiving MOC, and the block is wrapped within their own autorelease pool.
 
 For MOC with `NSPrivateQueueConcurrencyType` or `NSMainQueueConcurrencyType` :
 
 The contexts using the queue-based concurrency types must be used in conjunction with two new methods: `performBlock:` and `performBlockAndWait:`. It's necessary to do **anything that touches it or objects that belong to it within a block to pass to one of these methods** (including initialization such as setting the persistent store coordinator and so on). The **one exception** is: if your code is executing on the main thread, you can invoke methods on the main queue style contexts directly instead of using the block based API. [CoreData Release Notes for iOS5](http://developer.apple.com/library/ios/#releasenotes/DataManagement/RN-CoreData/_index.html)
 
-A background operation would look like this (without any manual dispatching):
+An example for background operation (without any manual dispatching):
 
 ```objc
 NSMangedObjectContext *temporaryContext = [[NSManagedObjectContext alloc] initWithConcurrencyType:NSPrivateQueueConcurrencyType];
@@ -78,19 +80,19 @@ temporaryContext.parentContext = mainMOC;
 }];
 ```
 
-In the above example the lengthy operation is performed on a background queue. Once this is done and the changes are pushed to the parent via saveContext then there is also an asynchronous performBlock for saving the mainMOC. This again is happening on the correct queue as enforced by performBlock.
+In the above example the lengthy operation is performed on a background queue. Once this is done and the changes are pushed to the parent via `saveContext` then there is also an asynchronous `performBlock` for saving the `mainMOC`. This again is happening on the correct queue as enforced by `performBlock`. [Multi context Core Data](http://www.cocoanetics.com/2012/07/multi-context-coredata)
 
 ##### Use only `performBlockAndWait:` in the handler of `NSManagedObjectContextDidSaveNotification`:
 
-Apple's docs for NSManagedObjectContextDidSaveNotification state:
+Apple's docs for `NSManagedObjectContextDidSaveNotification` state:
 > "You can only use the managed objects in this notification on the same thread on which it was posted."
 
-Therefore, -performBlock should not be used to handle these notifications, but performBlockAndWait.
+Therefore, `performBlock:` should not be used to handle these notifications, but `performBlockAndWait:`.
 [Nested context concurrency issues](https://github.com/GrahamDennis/GDCoreDataConcurrencyDebugging/issues/4)
 
 #### A note about `managedObjectRequestOperationWithRequest:request:` service of RestKit
 
-The following service of RestKit is widely used in HeyLest project:
+The following service of RestKit is widely used in ![heyletsmin](https://cloud.githubusercontent.com/assets/2070044/6320014/ad56ca76-bad3-11e4-8d8a-bb89b62c7a39.png):
 
 ```objc
 [[RKObjectManager sharedManager] managedObjectRequestOperationWithRequest:request
@@ -103,9 +105,9 @@ The following service of RestKit is widely used in HeyLest project:
                                                                       }]; 
 ```
 
-It is important to know, that **the `managedObjectContext` input parameter does not specify the MOC on which the operation will be performed!** Instead this MOC will be used as _the parent context_ of a new operation local `NSManagedObjectContext` with the `NSPrivateQueueConcurrencyType` concurrency type. Upon success, the private context will be saved and changes resulting from the object mapping will be 'pushed' to the given context. [RKObjectManager](http://restkit.org/api/latest/Classes/RKObjectManager.html#//api/name/managedObjectRequestOperationWithRequest:managedObjectContext:success:failure:)
+It is important to know, that **the `managedObjectContext` input parameter does not specify the MOC on which the operation will be performed!** Rather than this MOC will be used as _the parent context_ of a new operation local `NSManagedObjectContext` with the `NSPrivateQueueConcurrencyType` concurrency type. Upon success, the private context will be saved and changes resulting from the object mapping will be 'pushed' to the given context. [RKObjectManager](http://restkit.org/api/latest/Classes/RKObjectManager.html#//api/name/managedObjectRequestOperationWithRequest:managedObjectContext:success:failure:)
 
-Due to the role of RestKit is to cache the server responses, and the mapped objects are always used on the main thread to update the UI, there is no reason to specify a new child context as 'managedObjectContext' instead of the main context. So use it always with the main
+Due to the role of RestKit (in the project) is to cache the server responses, and the mapped objects are always used on the main thread to update the UI (by `fetchedResultsController` or by handling a CD notification), there is no reason to specify a new child context as 'managedObjectContext' instead of the main context.
 
 ## How to debug CD concurrency
 
@@ -113,12 +115,9 @@ The [GDCoreDataConcurrencyDebugging](https://github.com/GrahamDennis/GDCoreDataC
 
 And the following chapter is really mandatory to debug the CD issues successfully: [Troubleshooting Core Data (by Apple)](https://developer.apple.com/library/ios/documentation/Cocoa/Conceptual/CoreData/Articles/cdTroubleshooting.html)
 
-## Summary
-
-I hope this page could be useful
-
 ##Good to read
 
 * [objc.io - Common Background Practices](http://www.objc.io/issue-2/common-background-practices.html)
+* [Multi context Core Data](http://www.cocoanetics.com/2012/07/multi-context-coredata/) - The third way (described in the `Asynchronous Saving` chapter) is the same as RestKit MOC hierarchy is built - see here [the Managed Object Context paragraph](http://restkit.org/api/latest/Classes/RKManagedObjectStore.html).
 * [RKObjectManager](http://restkit.org/api/latest/Classes/RKObjectManager.html#//api/name/managedObjectRequestOperationWithRequest:managedObjectContext:success:failure:)
 * [WWDC 2011 Session 303 (What's New in Core Data on iOS)](https://developer.apple.com/videos/wwdc/2011/)
