@@ -34,8 +34,6 @@ Example service of UserProfileManager: **Wrong way: Pass the `loggedInUser` MO t
 Make sure you** save the object into the store before getting the object ID**. Until saved, they're temporary, and you can't access them from another thread. Or obtain permanant IDs for the new objects using the `obtainPermanentIDsForObjects:error:` service of MOC.
 > RestKit is going to obtain permanant IDs in the `saveToPersistentStore:` function. That's the reason why we can use the obejctID-s safely of objects mapped and persist by RestKit.
 
-
-
 #### Concurrency type of MOC
 
 In modern code, you should initialize managed object contexts with either the `NSPrivateQueueConcurrencyType` or the `NSMainQueueConcurrencyType`. The third concurrency type constant, `NSConfinementConcurrencyType`, is for legacy code, it is not recommended to use. A MOC with `NSPrivateQueueConcurrencyType` or `NSMainQueueConcurrencyType` it's necessary to do anything that touches it or objects that belong to it within `performBlock:` or `performBlockAndWait:`. 
@@ -50,8 +48,6 @@ In modern code, you should initialize managed object contexts with either the `N
 For MOC with `NSPrivateQueueConcurrencyType` or `NSMainQueueConcurrencyType` :
 
 The contexts using the queue-based concurrency types must be used in conjunction with two new methods: `performBlock:` and `performBlockAndWait:`. It's necessary to do **anything that touches it or objects that belong to it within a block to pass to one of these methods** (including initialization such as setting the persistent store coordinator and so on). The **one exception** is: if your code is executing on the main thread, you can invoke methods on the main queue style contexts directly instead of using the block based API. [CoreData Release Notes for iOS5](http://developer.apple.com/library/ios/#releasenotes/DataManagement/RN-CoreData/_index.html)
-
-
 
 A background operation would look like this (without any manual dispatching):
 
@@ -90,7 +86,7 @@ Apple's docs for NSManagedObjectContextDidSaveNotification state:
 Therefore, -performBlock should not be used to handle these notifications, but performBlockAndWait.
 [Nested context concurrency issues](https://github.com/GrahamDennis/GDCoreDataConcurrencyDebugging/issues/4)
 
-## A note about `managedObjectRequestOperationWithRequest:request:` service of RestKit
+#### A note about `managedObjectRequestOperationWithRequest:request:` service of RestKit
 
 The following service of RestKit is widely used in HeyLest project:
 
