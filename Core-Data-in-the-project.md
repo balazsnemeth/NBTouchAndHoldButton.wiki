@@ -70,6 +70,6 @@ It is important to know, that **the `managedObjectContext` input parameter does 
 
 ##References
 
-[objc.io - Common Background Practices](http://www.objc.io/issue-2/common-background-practices.html)
-[RKObjectManager](http://restkit.org/api/latest/Classes/RKObjectManager.html#//api/name/managedObjectRequestOperationWithRequest:managedObjectContext:success:failure:)
-[WWDC 2011 Session 303 (What's New in Core Data on iOS)](https://developer.apple.com/videos/wwdc/2011/)
+1. [objc.io - Common Background Practices](http://www.objc.io/issue-2/common-background-practices.html)
+1. [RKObjectManager](http://restkit.org/api/latest/Classes/RKObjectManager.html#//api/name/managedObjectRequestOperationWithRequest:managedObjectContext:success:failure:)
+1. [WWDC 2011 Session 303 (What's New in Core Data on iOS)](https://developer.apple.com/videos/wwdc/2011/)
