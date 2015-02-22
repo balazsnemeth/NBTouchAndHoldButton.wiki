@@ -1,6 +1,6 @@
 ## Introduction
 
-This page is going to describe some CoreData rules and practices. They are universal but the examples are slightly project specific: they are originated from the context of the ![heyletsmin](https://cloud.githubusercontent.com/assets/2070044/6320014/ad56ca76-bad3-11e4-8d8a-bb89b62c7a39.png)
+This page is going to describe some CoreData rules and practices. They are universal but the examples are slightly project specific: they are originated from the context of the project
  source code to be more descriptive.
 
 I tried to keep is short, but it's a complex topic, so fill free to read only the relevant topic for you.
@@ -92,7 +92,7 @@ Therefore, `performBlock:` should not be used to handle these notifications, but
 
 #### A note about `managedObjectRequestOperationWithRequest:request:` service of RestKit
 
-The following service of RestKit is widely used in ![heyletsmin](https://cloud.githubusercontent.com/assets/2070044/6320014/ad56ca76-bad3-11e4-8d8a-bb89b62c7a39.png):
+The following service of RestKit is widely used in the project:
 
 ```objc
 [[RKObjectManager sharedManager] managedObjectRequestOperationWithRequest:request
@@ -111,7 +111,7 @@ Due to the role of RestKit (in the project) is to cache the server responses, an
 
 ## How to debug CD concurrency
 
-The [GDCoreDataConcurrencyDebugging](https://github.com/GrahamDennis/GDCoreDataConcurrencyDebugging)  framework is really useful to debug concurrency issues. On the `coredata-concurrency-debugging` GIT branch there are some instructions, examples and a short description of the methodology how is efficient debugging CD in the HeyLets project. Check this out when you have a mysterious bug.
+The [GDCoreDataConcurrencyDebugging](https://github.com/GrahamDennis/GDCoreDataConcurrencyDebugging)  framework is really useful to debug concurrency issues. On the `coredata-concurrency-debugging` GIT branch there are some instructions, examples and a short description of the methodology how is efficient debugging CD in the project. Check this out when you have a mysterious bug.
 
 And the following chapter is really mandatory to debug the CD issues successfully: [Troubleshooting Core Data (by Apple)](https://developer.apple.com/library/ios/documentation/Cocoa/Conceptual/CoreData/Articles/cdTroubleshooting.html)
 
