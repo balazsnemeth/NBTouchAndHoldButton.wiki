@@ -54,7 +54,7 @@ The contexts using the queue-based concurrency types must be used in conjunction
 
 
 
-A background operation would look like this:
+A background operation would look like this (without any manual dispatching):
 
 ```objc
 NSMangedObjectContext *temporaryContext = [[NSManagedObjectContext alloc] initWithConcurrencyType:NSPrivateQueueConcurrencyType];
@@ -82,6 +82,12 @@ temporaryContext.parentContext = mainMOC;
 ```
 
 In the above example the lengthy operation is performed on a background queue. Once this is done and the changes are pushed to the parent via saveContext then there is also an asynchronous performBlock for saving the mainMOC. This again is happening on the correct queue as enforced by performBlock.
+
+Use only `performBlockAndWait:` in the handler of `NSManagedObjectContextDidSaveNotification`:
+
+Apple's docs for NSManagedObjectContextDidSaveNotification state:
+> "You can only use the managed objects in this notification on the same thread on which it was posted."
+Therefore, -performBlock should not be used to handle these notifications, but performBlockAndWait.
 
 ## Minimal notes about RestKit in the project
 
