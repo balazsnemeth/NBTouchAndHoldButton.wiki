@@ -22,7 +22,7 @@ Example service of UserProfileManager: **Wrong way: Pass the `loggedInUser` MO t
     NSAssert(member,@"Member must be specified to check it is the logged in user!");
     NSAssert(member.managedObjectContext == context,@"'member' (MO) must belong to the 'context' (MOC)!");
     
-    //To keep it simple I just ignore the error handling which is mandatory on a production code
+    //To keep it simple the error handling is ignored, but it is still mandatory on production code!
     CDMember *localLoggedInUser = (CDMember *)[context existingObjectWithID:self.loggedInUserMOID error:nil];
     
     if (localLoggedInUser && [member.memberID isEqualToNumber:localLoggedInUser.memberID] ){
