@@ -88,8 +88,9 @@ Apple's docs for NSManagedObjectContextDidSaveNotification state:
 > "You can only use the managed objects in this notification on the same thread on which it was posted."
 
 Therefore, -performBlock should not be used to handle these notifications, but performBlockAndWait.
+[Nested context concurrency issues](https://github.com/GrahamDennis/GDCoreDataConcurrencyDebugging/issues/4)
 
-## Minimal notes about RestKit in the project
+## A note about `managedObjectRequestOperationWithRequest:request:` service of RestKit
 
 The following service of RestKit is widely used in HeyLest project:
 
@@ -108,7 +109,13 @@ It is important to know, that **the `managedObjectContext` input parameter does 
 
 ## How to debug CD concurrency
 
+The [GDCoreDataConcurrencyDebugging](https://github.com/GrahamDennis/GDCoreDataConcurrencyDebugging)  framework is really useful to debug concurrency issues.
+Therefore the temporally overriding of the following functions in MO subclasses can be even useful: 
 
+```objc
+- (void)prepareForDeletion //override it if you have a conjecture that an entity is deleted on a wrong place.
+- (void)didTurnIntoFault //override it if you have a conjecture that an entity is deallocated on a wrong place.
+```
 
 ## Summary
 
