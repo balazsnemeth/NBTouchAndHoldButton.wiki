@@ -8,7 +8,7 @@ I tried to keep is short, but it's a complex topic, so fill free to check just t
 ### Ground rules
 #### Never passing managed objects between threads. 
 
-This doesn’t just mean that you should never modify a managed object on another thread, but also that you should never read any properties from it. To pass around an object, pass its object ID and retrieve the object from the context associated to the other thread. [\[1\]](http://www.objc.io/issue-2/common-background-practices.html)
+This doesn’t just mean that you should never modify a managed object on another thread, but also that you should never read any properties from it. To pass around an object, pass its object ID and retrieve the object from the context associated to the other thread. [objc.io - Common Background Practices](http://www.objc.io/issue-2/common-background-practices.html)
 
 Example service of UserProfileManager: **Wrong way: Pass the `loggedInUser` MO to get the objectID. Right way: used `loggedInUserMOID` NSManagedObjectID to get the object from the context.**
 
@@ -70,6 +70,6 @@ It is important to know, that **the `managedObjectContext` input parameter does 
 
 ##References
 
-[1] [objc.io - Common Background Practices](http://www.objc.io/issue-2/common-background-practices.html)
-[2]
-[3] 
+[objc.io - Common Background Practices](http://www.objc.io/issue-2/common-background-practices.html)
+[RKObjectManager](http://restkit.org/api/latest/Classes/RKObjectManager.html#//api/name/managedObjectRequestOperationWithRequest:managedObjectContext:success:failure:)
+[WWDC 2011 Session 303 (What's New in Core Data on iOS)](https://developer.apple.com/videos/wwdc/2011/)
