@@ -5,7 +5,6 @@ I tried to keep is short, but it's a complex topic, so fill free to check just t
 
 ## CoreData in the Background
 
-### Ground rules
 #### Never passing managed objects between threads. 
 
 This doesn’t just mean that you should never modify a managed object on another thread, but also that you should never read any properties from it. To pass around an object, pass its object ID and retrieve the object from the context associated to the other thread. [objc.io - Common Background Practices](http://www.objc.io/issue-2/common-background-practices.html)
@@ -65,7 +64,7 @@ temporaryContext.parentContext = mainMOC;
  
    // push to parent
    NSError *error;
-   if (![temporaryContext save:&amp;error])
+   if (![temporaryContext save:&error])
    {
       // handle error
    }
@@ -73,7 +72,7 @@ temporaryContext.parentContext = mainMOC;
    // save parent to disk asynchronously
    [mainMOC performBlock:^{
       NSError *error;
-      if (![mainMOC save:&amp;error])
+      if (![mainMOC save:&error])
       {
          // handle error
       }
@@ -83,10 +82,11 @@ temporaryContext.parentContext = mainMOC;
 
 In the above example the lengthy operation is performed on a background queue. Once this is done and the changes are pushed to the parent via saveContext then there is also an asynchronous performBlock for saving the mainMOC. This again is happening on the correct queue as enforced by performBlock.
 
-Use only `performBlockAndWait:` in the handler of `NSManagedObjectContextDidSaveNotification`:
+##### Use only `performBlockAndWait:` in the handler of `NSManagedObjectContextDidSaveNotification`:
 
 Apple's docs for NSManagedObjectContextDidSaveNotification state:
 > "You can only use the managed objects in this notification on the same thread on which it was posted."
+
 Therefore, -performBlock should not be used to handle these notifications, but performBlockAndWait.
 
 ## Minimal notes about RestKit in the project
