@@ -1,13 +1,15 @@
 ## Introduction
 
-This page is going to describe some CoreData practices. It is slightly project specific: the examples are get from the context of the HeyLets source code to be more representative.
-I tried to keep is short, but it's a complex topic, so fill free to check just the relevant part for you.
+This page is going to describe some CoreData rules and practices. They are universal but the examples are slightly project specific: they are originated from the context of the ![heyletsmin](https://cloud.githubusercontent.com/assets/2070044/6320014/ad56ca76-bad3-11e4-8d8a-bb89b62c7a39.png)
+ source code to be more descriptive.
+
+I tried to keep is short, but it's a complex topic, so fill free to read only the relevant topic for you.
 
 ## CoreData in the Background
 
 #### Never passing managed objects between threads. 
 
-This doesn’t just mean that you should never modify a managed object on another thread, but also that you should never read any properties from it. To pass around an object, pass its object ID and retrieve the object from the context associated to the other thread. [objc.io - Common Background Practices](http://www.objc.io/issue-2/common-background-practices.html)
+It's an old rule, but sometimes it is not clarified enough. This doesn’t just mean that you should never modify a managed object on another thread, but also that you should** never read any properties from it**. To pass around an object, pass its object ID and retrieve the object from the context associated to the other thread. [objc.io - Common Background Practices](http://www.objc.io/issue-2/common-background-practices.html)
 
 Example service of UserProfileManager: **Wrong way: Pass the `loggedInUser` MO to get the objectID. Right way: used `loggedInUserMOID` NSManagedObjectID to get the object from the context.**
 
@@ -103,21 +105,19 @@ The following service of RestKit is widely used in HeyLest project:
 
 It is important to know, that **the `managedObjectContext` input parameter does not specify the MOC on which the operation will be performed!** Instead this MOC will be used as _the parent context_ of a new operation local `NSManagedObjectContext` with the `NSPrivateQueueConcurrencyType` concurrency type. Upon success, the private context will be saved and changes resulting from the object mapping will be 'pushed' to the given context. [RKObjectManager](http://restkit.org/api/latest/Classes/RKObjectManager.html#//api/name/managedObjectRequestOperationWithRequest:managedObjectContext:success:failure:)
 
+Due to the role of RestKit is to cache the server responses, and the mapped objects are always used on the main thread to update the UI, there is no reason to specify a new child context as 'managedObjectContext' instead of the main context. So use it always with the main
+
 ## How to debug CD concurrency
 
-The [GDCoreDataConcurrencyDebugging](https://github.com/GrahamDennis/GDCoreDataConcurrencyDebugging)  framework is really useful to debug concurrency issues.
-Therefore the temporally overriding of the following functions in MO subclasses can be even useful: 
+The [GDCoreDataConcurrencyDebugging](https://github.com/GrahamDennis/GDCoreDataConcurrencyDebugging)  framework is really useful to debug concurrency issues. On the `coredata-concurrency-debugging` GIT branch there are some instructions, examples and a short description of the methodology how is efficient debugging CD in the HeyLets project. Check this out when you have a mysterious bug.
 
-```objc
-- (void)prepareForDeletion //override it if you have a conjecture that an entity is deleted on a wrong place.
-- (void)didTurnIntoFault //override it if you have a conjecture that an entity is deallocated on a wrong place.
-```
+And the following chapter is really mandatory to debug the CD issues successfully: [Troubleshooting Core Data (by Apple)](https://developer.apple.com/library/ios/documentation/Cocoa/Conceptual/CoreData/Articles/cdTroubleshooting.html)
 
 ## Summary
 
-![logo_58](https://cloud.githubusercontent.com/assets/2070044/6316400/00111f14-ba25-11e4-94fe-e1f5f90cd1de.png)
+I hope this page could be useful
 
-##References
+##Good to read
 
 * [objc.io - Common Background Practices](http://www.objc.io/issue-2/common-background-practices.html)
 * [RKObjectManager](http://restkit.org/api/latest/Classes/RKObjectManager.html#//api/name/managedObjectRequestOperationWithRequest:managedObjectContext:success:failure:)
