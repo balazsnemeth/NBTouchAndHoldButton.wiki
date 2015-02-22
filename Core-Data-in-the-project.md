@@ -9,7 +9,7 @@ I tried to keep is short, but it's a complex topic, so fill free to read only th
 
 #### Never passing managed objects between threads. 
 
-It's an old rule, but sometimes it is not clarified enough. This doesn’t just mean that you should never modify a managed object on another thread, but also that you should** never read any properties from it**. To pass around an object, pass its object ID and retrieve the object from the context associated to the other thread. [objc.io - Common Background Practices](http://www.objc.io/issue-2/common-background-practices.html)
+It's an old rule, but sometimes it is not clarified enough. This doesn’t just mean that you should never modify a managed object on another thread, but also that you should **never read any properties from it**. To pass around an object, pass its object ID and retrieve the object from the context associated to the other thread. [objc.io - Common Background Practices](http://www.objc.io/issue-2/common-background-practices.html)
 
 Example service of UserProfileManager: **Wrong way: Pass the `loggedInUser` MO to get the objectID. Right way: used `loggedInUserMOID` NSManagedObjectID to get the object from the context.**
 
@@ -33,14 +33,14 @@ Example service of UserProfileManager: **Wrong way: Pass the `loggedInUser` MO t
 }
 ```
 
-Make sure you** save the object into the store before getting the object ID**. Until saved, they're temporary, and you can't access them from another thread. Or obtain permanant IDs for the new objects using the `obtainPermanentIDsForObjects:error:` service of MOC.
-> RestKit is going to obtain permanant IDs in the `saveToPersistentStore:` function. That's the reason why we can use the obejctID-s safely of objects mapped and persist by RestKit.
+Make sure you **save the object into the store before getting the object ID**. Until saved, they're temporary, and you can't access them from another thread. Or obtain permanant IDs for the new objects using the `obtainPermanentIDsForObjects:error:` service of MOC.
+> RestKit is going to obtain permanant IDs in the `saveToPersistentStore:` function. That's the reason why we can use the obejctID-s safely in case of the MO mapped and persisted by RestKit.
 
 #### Concurrency type of MOC
 
-In modern code, you should initialize managed object contexts with either the `NSPrivateQueueConcurrencyType` or the `NSMainQueueConcurrencyType`. The third concurrency type constant, `NSConfinementConcurrencyType`, is for legacy code, it is not recommended to use. A MOC with `NSPrivateQueueConcurrencyType` or `NSMainQueueConcurrencyType` it's necessary to do anything that touches it or objects that belong to it within `performBlock:` or `performBlockAndWait:`. 
+iOS5 and above you should initialize managed object contexts with either the `NSPrivateQueueConcurrencyType` or the `NSMainQueueConcurrencyType`. The third concurrency type constant (`NSConfinementConcurrencyType`) is for legacy code, it is not recommended to use. If a context with the _queue-based concurrency types_ are chosen to use, than it's necessary to do anything that touches it or objects that belong to it within `performBlock:` or `performBlockAndWait:`. [CoreData Release Notes for iOS5](http://developer.apple.com/library/ios/#releasenotes/DataManagement/RN-CoreData/_index.html)
 
-#### performBlock and performBlockAndWait
+#### performBlock: and performBlockAndWait:
 
 `performBlock:` and `performBlockAndWait:` ensure the block operations are executed on the queue specified for the context. It is not required anymore to create a main or background queue for the MOC manually, the MOC has an internal queue corresponding it's concurrency type.
 
